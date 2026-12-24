@@ -163,27 +163,31 @@
       read:function(){ var e = q('.footer__name'); if(!e) return null; var o = e.style.opacity || getComputedStyle(e).opacity; return Math.round(parseFloat(o) * 100); },
       apply:function(down){ var e = q('.footer__name'); if(e) e.style.opacity = down ? '1' : '0'; } }
   ];
-  units.forEach(function(u){ u.last = null; u.stale = 0; u.heals = 0; });
-  var lastY = window.scrollY || 0, lastScrollAt = 0;
+  units.forEach(function(u){ u.last = null; u.stale = 0; u.heals = 0; u.y0 = null; });
+  var lastY = window.scrollY || 0;
 
   function tick(){
     var y = window.scrollY || 0;
     var dy = y - lastY;
     lastY = y;
-    if(Math.abs(dy) >= 1) lastScrollAt = Date.now();
-    /* only judge right after real scrolling: a page held still is not evidence of a dead tracker */
-    if(Date.now() - lastScrollAt > 600) return;
+    if(Math.abs(dy) < 1) return;             /* judge only while the page is actually scrolling */
     for(var i=0;i<units.length;i++){
       var u = units[i];
       var el = u.el();
-      if(!el || !inView(el)){ u.stale = 0; u.last = null; continue; }
+      if(!el || !inView(el)){ u.stale = 0; u.last = null; u.y0 = null; continue; }
       var v = u.read();
-      if(v === u.last){ u.stale += TICK; } else { u.stale = 0; u.last = v; }
-      if(u.stale >= STALE_MS){
+      if(v !== u.last){ u.last = v; u.stale = 0; u.y0 = y; continue; }
+      u.stale += TICK;
+      var moved = (u.y0 === null) ? 0 : Math.abs(y - u.y0);
+      /* the section is well inside the screen, the page moved a real distance, and the value never budged */
+      var r = el.getBoundingClientRect();
+      var deepEnough = r.top < window.innerHeight * 0.5;
+      if(u.stale >= STALE_MS && moved >= 60 && deepEnough){
         u.apply(dy > 0);
         u.heals++;
         u.stale = 0;
         u.last = null;
+        u.y0 = y;
       }
     }
   }
