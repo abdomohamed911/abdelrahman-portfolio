@@ -164,13 +164,15 @@
       apply:function(down){ var e = q('.footer__name'); if(e) e.style.opacity = down ? '1' : '0'; } }
   ];
   units.forEach(function(u){ u.last = null; u.stale = 0; u.heals = 0; });
-  var lastY = window.scrollY || 0;
+  var lastY = window.scrollY || 0, lastScrollAt = 0;
 
   function tick(){
     var y = window.scrollY || 0;
     var dy = y - lastY;
     lastY = y;
-    if(Math.abs(dy) < 1) return;             /* only judge while the page is actually scrolling */
+    if(Math.abs(dy) >= 1) lastScrollAt = Date.now();
+    /* only judge right after real scrolling: a page held still is not evidence of a dead tracker */
+    if(Date.now() - lastScrollAt > 600) return;
     for(var i=0;i<units.length;i++){
       var u = units[i];
       var el = u.el();
