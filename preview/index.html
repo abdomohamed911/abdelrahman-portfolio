@@ -83,5 +83,111 @@
   if(document.body) start(); else document.addEventListener('DOMContentLoaded',start);
 })();
 </script>
+
+<script>
+/* WATCHDOG: if a section is on screen and scrolling does not move its value, run the reveal itself */
+(function(){
+  var STALE_MS = 400, TICK = 100;
+  function q(s){ return document.querySelector(s); }
+  function qa(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function txOf(el){
+    if(!el) return null;
+    var t = el.style.transform || getComputedStyle(el).transform;
+    var m = t.match(/translateX\((-?[0-9.]+)px\)/);
+    if(m) return Math.round(parseFloat(m[1]));
+    m = t.match(/matrix\(([^)]+)\)/);
+    if(m){ var p = m[1].split(','); return Math.round(parseFloat(p[4])); }
+    return 0;
+  }
+  function setTx(el, v){ if(el) el.style.transform = 'translateX(' + v + 'px)'; }
+  function countOn(sel){
+    var a = qa(sel), n = 0;
+    for(var i=0;i<a.length;i++){
+      var o = a[i].style.opacity;
+      if(o === '') o = getComputedStyle(a[i]).opacity;
+      if(parseFloat(o) > 0.9) n++;
+    }
+    return n;
+  }
+  function setWords(sel, on){
+    var a = qa(sel);
+    for(var i=0;i<a.length;i++) a[i].style.opacity = on ? '1' : '0.2';
+  }
+  function scaleOf(el){
+    if(!el) return null;
+    var t = el.style.transform || getComputedStyle(el).transform;
+    var m = t.match(/scale\(([0-9.]+)\)/);
+    if(m) return parseFloat(m[1]);
+    m = t.match(/matrix\(([^)]+)\)/);
+    if(m){ var p = m[1].split(','); return parseFloat(p[0]); }
+    return 1;
+  }
+  function inView(el){
+    if(!el) return false;
+    var r = el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight;
+  }
+  var units = [
+    { n:'hero', el:function(){ return q('.hero__marks-row'); },
+      read:function(){ return txOf(q('.hero__marks-row')); },
+      apply:function(down){ setTx(q('.hero__marks-row'), down ? -460 : 0); } },
+    { n:'tilt', el:function(){ return q('.strip__row--a'); },
+      read:function(){ return txOf(q('.strip__row--a')); },
+      apply:function(down){
+        var a = q('.strip__row--a'), b = q('.strip__row--b');
+        if(!a) return;
+        var r = Math.round(0.28 * (window.innerHeight + a.offsetHeight));
+        setTx(a, down ? -r : 0);
+        setTx(b, down ? -(r + 180) : -180);
+      } },
+    { n:'about', el:function(){ return q('.about'); },
+      read:function(){ return countOn('.about .scrub-w'); },
+      apply:function(down){ setWords('.about .scrub-w', down); } },
+    { n:'services', el:function(){ return q('.services'); },
+      read:function(){ var n = countOn('.services .scrub-w'); var m = 0; qa('.services__num').forEach(function(e){ var o = e.style.opacity || getComputedStyle(e).opacity; if(parseFloat(o) > 0.9) m++; }); return n * 10 + m; },
+      apply:function(down){
+        setWords('.services .scrub-w', down);
+        qa('.services__num').forEach(function(e){ e.style.opacity = down ? '1' : '0'; });
+      } },
+    { n:'cards', el:function(){ return q('.proj__list'); },
+      read:function(){ var s = 0; qa('.proj__card').forEach(function(e){ s += (scaleOf(e) || 1); }); return Math.round(s * 1000); },
+      apply:function(down){
+        var top = window.innerWidth > 899 ? 84 : 68;
+        qa('.proj__card').forEach(function(e){
+          var r = e.getBoundingClientRect();
+          var leaving = r.top < top + 8;
+          e.style.transform = 'scale(' + (leaving ? 0.9 : 1) + ')';
+        });
+      } },
+    { n:'footer', el:function(){ return q('.footer'); },
+      read:function(){ var e = q('.footer__name'); if(!e) return null; var o = e.style.opacity || getComputedStyle(e).opacity; return Math.round(parseFloat(o) * 100); },
+      apply:function(down){ var e = q('.footer__name'); if(e) e.style.opacity = down ? '1' : '0'; } }
+  ];
+  units.forEach(function(u){ u.last = null; u.stale = 0; u.heals = 0; });
+  var lastY = window.scrollY || 0;
+
+  function tick(){
+    var y = window.scrollY || 0;
+    var dy = y - lastY;
+    lastY = y;
+    if(Math.abs(dy) < 1) return;             /* only judge while the page is actually scrolling */
+    for(var i=0;i<units.length;i++){
+      var u = units[i];
+      var el = u.el();
+      if(!el || !inView(el)){ u.stale = 0; u.last = null; continue; }
+      var v = u.read();
+      if(v === u.last){ u.stale += TICK; } else { u.stale = 0; u.last = v; }
+      if(u.stale >= STALE_MS){
+        u.apply(dy > 0);
+        u.heals++;
+        u.stale = 0;
+        u.last = null;
+      }
+    }
+  }
+  setInterval(tick, TICK);
+  window.__watchdog = units;   /* for the readout */
+})();
+</script>
 </body>
 </html>
