@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scroll check</title>
+<style>
+  html,body{margin:0;padding:0;background:#0a0a0a;color:#fff;}
+  body{font:700 19px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;-webkit-text-size-adjust:100%;}
+  #panel{position:fixed;top:0;left:0;right:0;z-index:9;background:#000;padding:14px 14px 16px;border-bottom:3px solid #444;}
+  h1{margin:0 0 10px;font-size:22px;letter-spacing:.04em;}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid #1e1e1e;}
+  .k{color:#9aa0a6;font-weight:600;}
+  .v{text-align:right;word-break:break-word;}
+  #count{font-size:44px;line-height:1;color:#ffb300;margin:10px 0 2px;}
+  #count.on{color:#39d353;}
+  .ok{color:#39d353;} .bad{color:#ff5252;} .warn{color:#ffb300;}
+  #ua{font-size:15px;font-weight:600;color:#cfd8dc;}
+  #spacer{height:400vh;}
+  .hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:15px;color:#9aa0a6;}
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>SCROLL CHECK</h1>
+  <div id="count">0</div>
+  <div class="row"><span class="k">reduced-motion</span><span class="v" id="rm">…</span></div>
+  <div class="row"><span class="k">scrollY / max</span><span class="v" id="sy">0 / 0</span></div>
+  <div class="row"><span class="k">width x height</span><span class="v" id="wh">…</span></div>
+  <div class="row"><span class="k">devicePixelRatio</span><span class="v" id="dpr">…</span></div>
+  <div class="row"><span class="k">platform</span><span class="v" id="plat">…</span></div>
+  <div class="row"><span class="k">touch points</span><span class="v" id="touch">…</span></div>
+  <div class="row"><span class="k">matchMedia</span><span class="v" id="mm">…</span></div>
+  <div class="row"><span class="k">IntersectionObserver</span><span class="v" id="io">…</span></div>
+  <div class="row"><span class="k">requestAnimationFrame</span><span class="v" id="raf">…</span></div>
+  <div class="row"><span class="k">app bundle</span><span class="v" id="bundle">checking…</span></div>
+  <div class="row"><span class="k">scroll tracker in bundle</span><span class="v" id="tracker">checking…</span></div>
+  <div id="ua">…</div>
+</div>
+<div id="spacer"></div>
+<div class="hint">scroll up and down, the number should change</div>
+<script>
+(function(){
+  var count = 0, lastY = window.scrollY || 0, raf = 0;
+  var el = function(id){ return document.getElementById(id); };
+  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+  function paintReduced(){
+    if(!mq){ el('rm').textContent = 'no matchMedia'; el('rm').className = 'v bad'; return; }
+    if(mq.matches){ el('rm').textContent = 'REDUCE'; el('rm').className = 'v bad'; }
+    else { el('rm').textContent = 'no-preference'; el('rm').className = 'v ok'; }
+  }
+  function paint(){
+    raf = 0;
+    el('count').textContent = String(count);
+    if(count > 0) el('count').className = 'on';
+    var y = Math.round(window.scrollY || window.pageYOffset || 0);
+    var max = Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight);
+    el('sy').textContent = y + ' / ' + max;
+    el('wh').textContent = window.innerWidth + ' x ' + window.innerHeight;
+    el('dpr').textContent = String(window.devicePixelRatio || 1);
+  }
+  window.addEventListener('scroll', function(){
+    count++;
+    if(!raf) raf = requestAnimationFrame(paint);
+  }, {passive:true});
+  window.addEventListener('resize', function(){ if(!raf) raf = requestAnimationFrame(paint); });
+
+  paintReduced();
+  if(mq && mq.addEventListener) mq.addEventListener('change', paintReduced);
+  else if(mq && mq.addListener) mq.addListener(paintReduced);
+
+  el('plat').textContent = (navigator.platform || 'unknown') + ' / ' + (navigator.vendor || '');
+  el('touch').textContent = ('ontouchstart' in window ? 'ontouchstart ' : '') + (navigator.maxTouchPoints || 0);
+  el('mm').textContent = (typeof window.matchMedia === 'function') ? 'yes' : 'NO';
+  el('io').textContent = (typeof window.IntersectionObserver === 'function') ? 'yes' : 'NO';
+  el('raf').textContent = (typeof window.requestAnimationFrame === 'function') ? 'yes' : 'NO';
+  el('ua').textContent = navigator.userAgent;
+  paint();
+
+  fetch('../assets/index-DoWgjKSN.js?v=2', {cache:'reload'}).then(function(r){
+    el('bundle').textContent = r.status + ' ' + (r.headers.get('content-length') || '?') + ' bytes';
+    el('bundle').className = r.ok ? 'v ok' : 'v bad';
+    return r.text();
+  }).then(function(t){
+    var marks = [];
+    if(t.indexOf('whileInView') > -1) marks.push('whileInView');
+    if(t.indexOf('scrollYProgress') > -1) marks.push('scrollYProgress');
+    if(t.indexOf('IntersectionObserver') > -1) marks.push('IO');
+    el('tracker').textContent = marks.length ? ('yes (' + marks.join(', ') + ')') : 'NOT FOUND';
+    el('tracker').className = marks.length ? 'v ok' : 'v bad';
+  }).catch(function(e){
+    el('bundle').textContent = 'fetch failed';
+    el('bundle').className = 'v bad';
+    el('tracker').textContent = 'unknown';
+    el('tracker').className = 'v warn';
+  });
+})();
+</script>
+</body>
+</html>
