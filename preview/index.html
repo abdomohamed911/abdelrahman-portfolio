@@ -238,6 +238,8 @@
   .folder__body:before{top:-5px;left:4px;width:56%;height:7px;border-radius:4px 4px 0 0;}
   .folder__label{margin-top:3px;font-size:7px;letter-spacing:.06em;display:inline-block;padding:1px 3px;border-radius:2px;
     white-space:nowrap;background:rgba(10,13,17,.78);border:1px solid rgba(187,204,215,.14);}
+  .folder__label .lg{display:none;}
+  .folder__label .sm{display:inline;}
 }
 .folder__label .sm{display:none;}
 </style>
@@ -328,7 +330,7 @@
     var valid=[], y, x;
     for(y=EDGE;y<=H-EDGE-fh;y+=2){ for(x=EDGE;x<=W-EDGE-fw;x+=2){ if(free(x,y)) valid.push([x,y]); } }
     var figH=fb.bottom-fb.top, small=W<900;
-    var headY=fb.top+figH*0.28;
+    var headY=fb.top+figH*(W<900?0.12:0.28);
     var lowY=small? fb.top+figH*0.72 : Math.max(fb.bottom+46, forb[2].bottom+30, forb[3].bottom+30);
     function near(tx,ty){
       if(!valid.length) return null;
