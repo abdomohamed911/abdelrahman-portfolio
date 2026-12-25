@@ -28,10 +28,31 @@
     <meta name="twitter:description" content="Abdelrahman Mohamed, full-stack engineer. Web apps, backends and AI features." />
     <meta name="twitter:image" content="https://abdelrahman-mohamed-portfolio.vercel.app/og-1200x630-5e3def38.jpg" />
     <title>Abdelrahman Mohamed</title>
-    <script type="module" crossorigin src="./assets/index-DoWgjKSN.js?v=3"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DARyja-m.css?v=3">
+    <script type="module" crossorigin src="./assets/index-DoWgjKSN.js?v=4"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DARyja-m.css?v=4">
   </head>
   <body>
     <div id="root"></div>
+
+    <script>
+      // After the contact form is submitted, show the plain-email fallback under the button.
+      (function () {
+        var tries = 0;
+        function attach() {
+          var form = document.querySelector('.contact__form');
+          if (!form) { if (tries++ < 100) setTimeout(attach, 200); return; }
+          if (form.querySelector('.contact__fallback')) return;
+          var p = document.createElement('p');
+          p.className = 'contact__fallback';
+          p.setAttribute('role', 'status');
+          p.setAttribute('aria-live', 'polite');
+          p.innerHTML = 'Opening your mail app. If nothing opened, email ' +
+            '<a href="mailto:Abdelrahmanmohamed9112@gmail.com">Abdelrahmanmohamed9112@gmail.com</a>.';
+          form.appendChild(p);
+          form.addEventListener('submit', function () { p.classList.add('is-shown'); }, true);
+        }
+        attach();
+      })();
+    </script>
   </body>
 </html>
