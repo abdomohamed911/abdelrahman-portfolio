@@ -218,7 +218,7 @@
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14);}
 .folder__body:after{content:"";position:absolute;inset:0;border-radius:9px;
   background:linear-gradient(160deg,rgba(187,204,215,.15),rgba(187,204,215,0) 58%);}
-.folder__label{display:block;margin-top:10px;text-align:center;
+.folder__label{display:block;margin-top:10px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.8);
   font-family:"Titillium Web",system-ui,sans-serif;font-weight:700;font-size:10px;line-height:1.35;
   letter-spacing:.18em;text-transform:uppercase;color:#BBCCD7;opacity:.9;
   transition:opacity .18s ease, color .18s ease;}
@@ -232,19 +232,20 @@
   box-shadow:0 6px 14px rgba(0,0,0,.5), inset 0 2px 6px rgba(0,0,0,.35);}
 .folder:focus-visible{outline:none;}
 .folder:focus-visible .folder__body{border-color:#BBCCD7;box-shadow:0 0 0 2px rgba(187,204,215,.5);}
-.folder--about{left:6%;top:20%;}
-.folder--services{left:94%;top:20%;}
-.folder--work{left:16%;top:53%;}
-.folder--contact{left:84%;top:53%;}
+.folder--about{left:20.2%;top:40.6%;}
+.folder--services{left:79.8%;top:40.6%;}
+.folder--work{left:37.9%;top:49.2%;}
+.folder--contact{left:62.5%;top:49.2%;}
 @media (max-width:899px){
-  .folder{width:76px;}
-  .folder__body{height:54px;border-radius:8px;}
-  .folder__body:before{top:-8px;left:6px;width:54%;height:11px;border-radius:6px 6px 0 0;}
-  .folder__label{margin-top:6px;font-size:8.5px;letter-spacing:.13em;}
-  .folder--about{left:17%;top:5.4%;}
-  .folder--services{left:83%;top:5.4%;}
-  .folder--work{left:17%;top:54%;}
-  .folder--contact{left:83%;top:54%;}
+  .folder{width:68px;transform:none;text-align:center;}
+  .folder__body{height:46px;border-radius:8px;}
+  .folder__body:before{top:-7px;left:6px;width:54%;height:10px;border-radius:5px 5px 0 0;}
+  .folder__label{margin-top:5px;font-size:8px;letter-spacing:.1em;display:inline-block;padding:2px 4px;border-radius:3px;
+    background:rgba(10,13,17,.78);border:1px solid rgba(187,204,215,.14);}
+  .folder--about{left:46px;top:18px;}
+  .folder--services{left:auto;right:46px;top:18px;}
+  .folder--work{left:46px;top:258px;}
+  .folder--contact{left:auto;right:46px;top:258px;}
 }
 </style>
 <script>
