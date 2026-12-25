@@ -279,8 +279,17 @@
     });
     hero.appendChild(wrap);
   }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
-  else build();
+  var tries = 0;
+  function wait(){
+    tries++;
+    if(document.querySelector('.hero')){
+      if(!document.querySelector('.folders')) build();
+      return;
+    }
+    if(tries < 40) setTimeout(wait, 150);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wait);
+  else wait();
 })();
 </script>
 </body>
